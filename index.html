@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronologia Clínica – Quetiapina XR</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0f1923;
+    --paper: #f7f4ef;
+    --accent: #1a5c8a;
+    --accent2: #c4703f;
+    --muted: #6b7280;
+    --line: #d4cfc7;
+    --good: #2d7a5e;
+    --warn: #c4703f;
+    --neutral: #4a6fa5;
+    --slide-w: 900px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: #1a1f2e;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  .deck-container {
+    position: relative;
+    width: 100%;
+    max-width: var(--slide-w);
+  }
+
+  .slide {
+    display: none;
+    background: var(--paper);
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    min-height: 520px;
+    animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .slide.active { display: flex; flex-direction: column; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* HEADER STRIP */
+  .slide-header {
+    background: var(--ink);
+    padding: 22px 36px 18px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .slide-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.45);
+    font-weight: 500;
+  }
+  .slide-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    color: #fff;
+    line-height: 1.2;
+    margin-top: 4px;
+  }
+  .slide-num {
+    font-size: 11px;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1px;
+    white-space: nowrap;
+    margin-left: 16px;
+    padding-bottom: 4px;
+  }
+
+  /* BODY */
+  .slide-body {
+    flex: 1;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* COVER SLIDE */
+  .cover .slide-header {
+    background: var(--accent);
+    padding: 48px 36px 36px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .cover .slide-title {
+    font-size: 34px;
+  }
+  .cover-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.65);
+    margin-top: 4px;
+  }
+  .cover .slide-body {
+    padding: 28px 36px 32px;
+    gap: 14px;
+  }
+  .cover-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .info-card {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .info-card .label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .info-card .value {
+    font-size: 14px;
+    color: var(--ink);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .context-note {
+    background: #eef4f9;
+    border-left: 3px solid var(--accent);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.6;
+    border-radius: 0 4px 4px 0;
+  }
+
+  /* PHASE SLIDES */
+  .phase-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 2px;
+    align-self: flex-start;
+  }
+  .phase-tag.generis { background: var(--good); }
+  .phase-tag.teva { background: var(--neutral); }
+  .phase-tag.sequorel { background: var(--accent2); }
+  .phase-tag.generico { background: var(--muted); }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .three-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  .obs-block {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .obs-block h4 {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+  }
+  .obs-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .dot.good { background: var(--good); }
+  .dot.warn { background: var(--warn); }
+  .dot.neutral { background: var(--neutral); }
+
+  .period-badge {
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* METRIC BARS */
+  .metric-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+  .metric-label {
+    display: flex;
+    justify-content: space-between;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .bar-track {
+    height: 8px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+  }
+  .bar-fill.good { background: var(--good); }
+  .bar-fill.neutral { background: var(--neutral); }
+  .bar-fill.warn { background: var(--accent2); }
+  .bar-fill.muted { background: var(--muted); }
+
+  /* TIMELINE */
+  .timeline {
+    display: flex;
+    gap: 0;
+    position: relative;
+    margin-top: 8px;
+  }
+  .tl-phase {
+    flex: 1;
+    position: relative;
+  }
+  .tl-bar {
+    height: 14px;
+    border-radius: 2px;
+    margin-right: 3px;
+  }
+  .tl-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 5px;
+    line-height: 1.3;
+  }
+  .tl-bar.gen1 { background: var(--muted); }
+  .tl-bar.generis { background: var(--good); }
+  .tl-bar.teva { background: var(--neutral); }
+  .tl-bar.sequorel { background: var(--accent2); }
+
+  /* COMPARISON TABLE */
+  .comp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .comp-table th {
+    background: var(--ink);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+  .comp-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+  .comp-table tr:nth-child(even) td { background: rgba(0,0,0,0.02); }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .badge.high { background: #d4edda; color: #2d7a5e; }
+  .badge.med  { background: #fff3cd; color: #8a6c1a; }
+  .badge.low  { background: #f8d7da; color: #8a1a1a; }
+
+  /* CONCLUSION */
+  .conclusion-card {
+    background: var(--ink);
+    color: white;
+    border-radius: 4px;
+    padding: 18px 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+  .conclusion-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .conclusion-card h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .conclusion-card p {
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.78);
+  }
+
+  /* NAVIGATION */
+  .nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .nav-btn {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    color: white;
+    padding: 10px 22px;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,0.2); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .dot-nav {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .dot-nav.active {
+    background: white;
+    width: 22px;
+    border-radius: 3px;
+  }
+
+  @media print {
+    body { background: white; }
+    .nav-bar { display: none; }
+    .slide { display: flex !important; margin-bottom: 20px; box-shadow: none; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<div class="deck-container">
+
+  <!-- SLIDE 1 – CAPA -->
+  <div class="slide cover active" id="s1">
+    <div class="slide-header">
+      <span class="slide-label">Observação Clínica · Neurologia</span>
+      <div class="slide-title">Cronologia e Observação Clínica<br>Quetiapina XR</div>
+      <div class="cover-sub">Comparação de formulações genéricas — impacto no sono e comportamento</div>
+    </div>
+    <div class="slide-body">
+      <div class="cover-info-grid">
+        <div class="info-card">
+          <div class="label">Formulação</div>
+          <div class="value">Quetiapina XR (50 mg)<br>Libertação prolongada</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Posologia base</div>
+          <div class="value">17:30 com lanche<br>Deitar: 21:30</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Contexto clínico</div>
+          <div class="value">2 AVC prévios<br>Cuidado familiar integral</div>
+        </div>
+        <div class="info-card">
+          <div class="label">Período observado</div>
+          <div class="value">~1 ano<br>Múltiplas formulações</div>
+        </div>
+      </div>
+      <div class="context-note">
+        <strong>Objetivo terapêutico:</strong> Indução do sono, continuidade nocturna até 05:00–08:00, e redução da agitação — permitindo descanso efetivo da doente e dos cuidadores familiares.
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2 – LINHA DO TEMPO -->
+  <div class="slide" id="s2">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Visão geral</div>
+        <div class="slide-title">Cronologia das Formulações</div>
+      </div>
+      <div class="slide-num">2 / 7</div>
+    </div>
+    <div class="slide-body">
+      <div class="timeline">
+        <div class="tl-phase" style="flex:2">
+          <div class="tl-bar gen1"></div>
+          <div class="tl-label"><strong>Genérico inicial</strong><br>Até Set–Out 2025</div>
+        </div>
+        <div class="tl-phase" style="flex:2">
+          <div class="tl-bar generis"></div>
+          <div class="tl-label"><strong>Generis XR</strong><br>Set → Natal 2025</div>
+        </div>
+        <div class="tl-phase" style="flex:0.3">
+          <div class="tl-bar" style="background:#888"></div>
+          <div class="tl-label" style="font-size:9px"><strong>IR</strong><br>1 dia</div>
+        </div>
+        <div class="tl-phase" style="flex:0.4">
+          <div class="tl-bar teva"></div>
+          <div class="tl-label"><strong>TEVA XR</strong><br>Antes do Natal</div>
+        </div>
+        <div class="tl-phase" style="flex:1.5">
+          <div class="tl-bar sequorel"></div>
+          <div class="tl-label"><strong>Sequorel XR</strong><br>Fase atual</div>
+        </div>
+      </div>
+      <div class="obs-block">
+        <h4>Nota sobre mudanças de laboratório</h4>
+        <div class="obs-item"><div class="dot neutral"></div>Transição do genérico inicial para Generis XR foi involuntária (disponibilidade na farmácia local).</div>
+        <div class="obs-item"><div class="dot neutral"></div>Rutura de stock da Generis XR ao domingo levou a 1 comprimido de Quetiapina IR 50 mg, seguido de TEVA XR no dia seguinte.</div>
+        <div class="obs-item"><div class="dot warn"></div>A mudança para Sequorel XR deveu-se à indisponibilidade de genéricos (Generis ou outro) — única formulação XR disponível era a de marca (AstraZeneca), aliada à necessidade de estabilização comportamental e redução da sobrecarga dos cuidadores.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3 – GENÉRICO + GENERIS -->
+  <div class="slide" id="s3">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Fase 1 & 2</div>
+        <div class="slide-title">Genérico Inicial → Generis XR</div>
+      </div>
+      <div class="slide-num">3 / 7</div>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div class="obs-block">
+          <h4><span class="phase-tag generico">Genérico inicial</span> &nbsp; <span class="period-badge">até Out 2025</span></h4>
+          <div class="obs-item"><div class="dot neutral"></div>Indução do sono: <strong>mais lenta</strong></div>
+          <div class="obs-item"><div class="dot neutral"></div>Profundidade: <strong>moderada</strong></div>
+          <div class="obs-item"><div class="dot neutral"></div>Despertava ocasionalmente com ruído</div>
+          <div class="obs-item"><div class="dot good"></div>Mantinha mutismo</div>
+          <div class="obs-item"><div class="dot good"></div>Sem agitação diurna relevante</div>
+          <div class="obs-item"><div class="dot good"></div>Sem necessidade de SOS</div>
+        </div>
+        <div class="obs-block">
+          <h4><span class="phase-tag generis">Generis XR</span> &nbsp; <span class="period-badge">Set → Natal</span></h4>
+          <div class="obs-item"><div class="dot good"></div>Indução do sono: <strong>mais rápida</strong></div>
+          <div class="obs-item"><div class="dot good"></div>Profundidade: <strong>mais elevada</strong></div>
+          <div class="obs-item"><div class="dot good"></div>Menos despertares com ruído</div>
+          <div class="obs-item"><div class="dot good"></div>Mantinha mutismo</div>
+          <div class="obs-item"><div class="dot good"></div>Sem necessidade de SOS</div>
+          <div class="obs-item"><div class="dot neutral"></div>Possível influência sazonal (noites mais longas)</div>
+        </div>
+      </div>
+      <div class="obs-block">
+        <h4>Métricas comparativas — Sono</h4>
+        <div class="metric-row">
+          <div class="metric-label"><span>Indução do sono – Generis XR</span><span>Alta</span></div>
+          <div class="bar-track"><div class="bar-fill good" style="width:85%"></div></div>
+        </div>
+        <div style="height:6px"></div>
+        <div class="metric-row">
+          <div class="metric-label"><span>Indução do sono – Genérico inicial</span><span>Baixa-Mod.</span></div>
+          <div class="bar-track"><div class="bar-fill muted" style="width:40%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 4 – TEVA -->
+  <div class="slide" id="s4">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Fase 3</div>
+        <div class="slide-title">TEVA XR — Sono e Comportamento</div>
+      </div>
+      <div class="slide-num">4 / 7</div>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div class="obs-block">
+          <h4>Sono <span class="phase-tag teva">TEVA XR</span></h4>
+          <div class="obs-item"><div class="dot good"></div>Indução igualmente rápida (≈ Generis)</div>
+          <div class="obs-item"><div class="dot good"></div>Profundidade igualmente elevada</div>
+          <div class="obs-item"><div class="dot good"></div>Globalmente equivalente à Generis XR</div>
+          <div class="obs-item"><div class="dot warn"></div>Sensação de menor efeito prolongado ao longo dos dias</div>
+        </div>
+        <div class="obs-block">
+          <h4>Comportamento – Evolução progressiva</h4>
+          <div class="obs-item"><div class="dot warn"></div>Agitação crescente: inicialmente após almoço, depois também de manhã</div>
+          <div class="obs-item"><div class="dot neutral"></div>Após ~1 ano em mutismo: <strong>retomou verbalização</strong> no 1.º dia</div>
+          <div class="obs-item"><div class="dot neutral"></div>Verbalização: &lt;1×/2h, disartria acentuada, com sentido e coerência, sem afasia de Wernicke</div>
+          <div class="obs-item"><div class="dot warn"></div>Menor tolerância à frustração; irritabilidade com cuidadores não habituais</div>
+          <div class="obs-item"><div class="dot warn"></div>SOS introduzido: 25 mg Quetiapina IR antes/após almoço</div>
+        </div>
+      </div>
+      <div class="conclusion-card" style="background:#1a3a5c">
+        <div class="conclusion-icon">💬</div>
+        <div>
+          <h4>Impacto familiar da retoma da fala</h4>
+          <p>A retoma da verbalização teve impacto emocional positivo inicial (incluindo telefonemas com a doente). Contudo, o ritmo físico crescente e a agitação aumentaram significativamente a fadiga e sobrecarga dos cuidadores, especialmente os não habituais.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 5 – SEQUOREL -->
+  <div class="slide" id="s5">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Fase 4</div>
+        <div class="slide-title">Sequorel XR — Estabilização</div>
+      </div>
+      <div class="slide-num">5 / 7</div>
+    </div>
+    <div class="slide-body">
+      <div class="two-col">
+        <div class="obs-block">
+          <h4>Evolução comportamental</h4>
+          <div class="obs-item"><div class="dot good"></div>~2 dias: redução clara da agitação</div>
+          <div class="obs-item"><div class="dot neutral"></div>~4 dias: retorno ao mutismo</div>
+          <div class="obs-item"><div class="dot good"></div>~5–6 dias: estabilização global</div>
+          <div class="obs-item"><div class="dot good"></div>Não foi necessário manter SOS (60 comprimidos)</div>
+        </div>
+        <div class="obs-block">
+          <h4>Sono <span class="phase-tag sequorel">Sequorel XR</span></h4>
+          <div class="obs-item"><div class="dot neutral"></div>Indução: <strong>moderada</strong> (inferior à Generis e TEVA)</div>
+          <div class="obs-item"><div class="dot neutral"></div>Profundidade: <strong>moderada</strong></div>
+          <div class="obs-item"><div class="dot warn"></div>Voltou a acordar com ruídos mais fortes</div>
+          <div class="obs-item"><div class="dot good"></div>Clinicamente mais gerível no contexto familiar</div>
+        </div>
+      </div>
+      <div class="obs-block">
+        <h4>Comparação de Sono — Todas as formulações</h4>
+        <div class="metric-row">
+          <div class="metric-label"><span>Generis XR</span><span>★★★★★</span></div>
+          <div class="bar-track"><div class="bar-fill good" style="width:88%"></div></div>
+        </div>
+        <div style="height:5px"></div>
+        <div class="metric-row">
+          <div class="metric-label"><span>TEVA XR</span><span>★★★★★</span></div>
+          <div class="bar-track"><div class="bar-fill neutral" style="width:85%"></div></div>
+        </div>
+        <div style="height:5px"></div>
+        <div class="metric-row">
+          <div class="metric-label"><span>Sequorel XR</span><span>★★★</span></div>
+          <div class="bar-track"><div class="bar-fill warn" style="width:52%"></div></div>
+        </div>
+        <div style="height:5px"></div>
+        <div class="metric-row">
+          <div class="metric-label"><span>Genérico inicial</span><span>★★★</span></div>
+          <div class="bar-track"><div class="bar-fill muted" style="width:45%"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 6 – TABELA COMPARATIVA -->
+  <div class="slide" id="s6">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Resumo Comparativo</div>
+        <div class="slide-title">Todas as Formulações</div>
+      </div>
+      <div class="slide-num">6 / 7</div>
+    </div>
+    <div class="slide-body">
+      <table class="comp-table">
+        <thead>
+          <tr>
+            <th>Formulação</th>
+            <th>Indução Sono</th>
+            <th>Profundidade</th>
+            <th>Agitação Diurna</th>
+            <th>Verbalização</th>
+            <th>Necessidade SOS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Genérico inicial</strong></td>
+            <td><span class="badge low">Baixa</span></td>
+            <td><span class="badge med">Moderada</span></td>
+            <td><span class="badge high">Ausente</span></td>
+            <td><span class="badge high">Mutismo</span></td>
+            <td><span class="badge high">Não</span></td>
+          </tr>
+          <tr>
+            <td><strong>Generis XR</strong></td>
+            <td><span class="badge high">Alta</span></td>
+            <td><span class="badge high">Alta</span></td>
+            <td><span class="badge high">Ausente</span></td>
+            <td><span class="badge high">Mutismo</span></td>
+            <td><span class="badge high">Não</span></td>
+          </tr>
+          <tr>
+            <td><strong>TEVA XR</strong></td>
+            <td><span class="badge high">Alta</span></td>
+            <td><span class="badge high">Alta</span></td>
+            <td><span class="badge low">Progressiva ↑</span></td>
+            <td><span class="badge med">Retomou</span></td>
+            <td><span class="badge med">Sim (25mg IR)</span></td>
+          </tr>
+          <tr>
+            <td><strong>Sequorel XR</strong></td>
+            <td><span class="badge med">Moderada</span></td>
+            <td><span class="badge med">Moderada</span></td>
+            <td><span class="badge high">Resolvida</span></td>
+            <td><span class="badge high">Mutismo</span></td>
+            <td><span class="badge high">Não</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="three-col" style="margin-top:4px">
+        <div class="conclusion-card" style="background:#1a3a1f; flex-direction:column; gap:4px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5)">Melhor sono</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:#fff">Generis ≈ TEVA</div>
+        </div>
+        <div class="conclusion-card" style="background:#1a2a3a; flex-direction:column; gap:4px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5)">Mais estável</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:#fff">Sequorel XR</div>
+        </div>
+        <div class="conclusion-card" style="background:#3a1a1a; flex-direction:column; gap:4px;">
+          <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.5)">Maior carga fam.</div>
+          <div style="font-family:'DM Serif Display',serif;font-size:16px;color:#fff">TEVA XR</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 7 – CONCLUSÃO -->
+  <div class="slide" id="s7">
+    <div class="slide-header">
+      <div>
+        <div class="slide-label">Síntese & Questões Clínicas</div>
+        <div class="slide-title">Conclusões para Discussão</div>
+      </div>
+      <div class="slide-num">7 / 7</div>
+    </div>
+    <div class="slide-body">
+      <div class="conclusion-card">
+        <div class="conclusion-icon">🌙</div>
+        <div>
+          <h4>Generis XR e TEVA XR — Melhor perfil de sono</h4>
+          <p>Ambas apresentaram indução mais rápida e maior profundidade do sono, superiores ao Sequorel XR e ao genérico inicial, sendo globalmente equivalentes entre si.</p>
+        </div>
+      </div>
+      <div class="conclusion-card" style="background:#3a2a10">
+        <div class="conclusion-icon">⚠️</div>
+        <div>
+          <h4>TEVA XR — Desinibição comportamental progressiva</h4>
+          <p>Associada a agitação crescente, menor tolerância à frustração e retoma de verbalização. Impacto emocional positivo inicial, mas com aumento significativo da sobrecarga familiar. Necessitou SOS.</p>
+        </div>
+      </div>
+      <div class="conclusion-card" style="background:#1a3a2a">
+        <div class="conclusion-icon">⚖️</div>
+        <div>
+          <h4>Sequorel XR — Trade-off entre sono e comportamento</h4>
+          <p>Sono moderado (inferior às anteriores), mas estabilização comportamental rápida (~5-6 dias), retorno ao mutismo e ausência de necessidade de SOS. Clinicamente mais gerível no contexto familiar actual.</p>
+        </div>
+      </div>
+      <div class="obs-block" style="border-left:3px solid var(--accent); border-radius:0 4px 4px 0">
+        <h4>Questão central para discussão</h4>
+        <div class="obs-item"><div class="dot neutral"></div>Qual o balanço óptimo entre qualidade do sono e estabilidade comportamental, tendo em conta a realidade dos cuidadores familiares?</div>
+        <div class="obs-item"><div class="dot neutral"></div>A retoma da fala com TEVA XR tem significado neurológico relevante a explorar?</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- end deck -->
+
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>← Anterior</button>
+  <div class="dots" id="dotsContainer"></div>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Seguinte →</button>
+</div>
+
+<script>
+  const totalSlides = 7;
+  let current = 1;
+
+  const dotsContainer = document.getElementById('dotsContainer');
+  for (let i = 1; i <= totalSlides; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot-nav' + (i === 1 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    dotsContainer.appendChild(d);
+  }
+
+  function goTo(n) {
+    document.getElementById('s' + current).classList.remove('active');
+    document.querySelectorAll('.dot-nav')[current - 1].classList.remove('active');
+    current = n;
+    document.getElementById('s' + current).classList.add('active');
+    document.querySelectorAll('.dot-nav')[current - 1].classList.add('active');
+    document.getElementById('prevBtn').disabled = current === 1;
+    document.getElementById('nextBtn').disabled = current === totalSlides;
+  }
+
+  function changeSlide(dir) {
+    const next = current + dir;
+    if (next >= 1 && next <= totalSlides) goTo(next);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+  });
+</script>
+</body>
+</html>
